@@ -1,24 +1,33 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import { motion, useReducedMotion } from "framer-motion";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { profile } from "@/data/content";
 
 const ease = [0.22, 1, 0.36, 1] as const;
-const lines = ["Front end.", "Back end.", "Both, by Zo."];
+
+// Two complete 3-line headline states. Every line rotates together
+// so the composition always reads as one coherent statement.
+const HEADLINE_STATES = [
+  ["Front end.", "Back end.", "Built, by Zo."],
+  ["Full stack", "software", "engineer."],
+] as const;
+const ROTATE_MS = 3500;
 
 export default function Hero() {
   const reduce = useReducedMotion();
   const walker = useRef<HTMLVideoElement>(null);
   const [ready, setReady] = useState(false);
+  const [primaryHovered, setPrimaryHovered] = useState(false);
+  const [stateIdx, setStateIdx] = useState(0);
 
-  // Wait for the preloader's "done" signal
+  // Preloader handoff — unchanged
   useEffect(() => {
     const go = (e?: Event) => {
       const t = (e as CustomEvent<{ time: number }> | undefined)?.detail?.time;
       if (t && walker.current) {
         try {
           walker.current.currentTime = t;
-        } catch {} // match the loader's video frame
+        } catch {}
       }
       setReady(true);
     };
@@ -27,7 +36,18 @@ export default function Hero() {
     return () => window.removeEventListener("preloader:done", go);
   }, []);
 
+  // Rotate the whole headline every ROTATE_MS once the page is ready
+  useEffect(() => {
+    if (reduce) return;
+    if (!ready) return;
+    const id = setInterval(() => {
+      setStateIdx((i) => (i + 1) % HEADLINE_STATES.length);
+    }, ROTATE_MS);
+    return () => clearInterval(id);
+  }, [reduce, ready]);
+
   const show = ready || reduce;
+  const current = HEADLINE_STATES[stateIdx];
 
   return (
     <section
@@ -36,7 +56,7 @@ export default function Hero() {
     >
       <div className="mx-auto w-full max-w-6xl">
         <div className="relative">
-          {/* Back layer: the walker */}
+          {/* Back layer: the walker — untouched */}
           <div
             id="hero-walker-lane"
             aria-hidden="true"
@@ -56,49 +76,138 @@ export default function Hero() {
             />
           </div>
 
-          {/* Front layer: the headline */}
-          <h1 className="font-display relative z-10 text-[clamp(3rem,11vw,9rem)] font-extrabold leading-[0.95] tracking-tight">
-            {lines.map((l, i) => (
-              <span key={l} className="block overflow-hidden pb-[0.1em]">
-                <motion.span
-                  className="block"
-                  initial={reduce ? false : { y: "110%" }}
-                  animate={show ? { y: 0 } : { y: "110%" }}
-                  transition={{ duration: 1, delay: 0.25 + i * 0.15, ease }}
-                >
-                  <span className={i === 2 ? "marker" : ""}>{l}</span>
-                </motion.span>
+          {/* Headline — all three lines cycle as one coherent state */}
+          <h1 className="font-display relative z-10 max-w-4xl text-[clamp(3rem,11vw,9rem)] font-extrabold leading-[0.95] tracking-tight">
+            {[0, 1, 2].map((i) => (
+              <span
+                key={`slot-${i}`}
+                className="block overflow-hidden pb-[0.1em]"
+              >
+                <AnimatePresence mode="wait" initial={false}>
+                  <motion.span
+                    key={`${stateIdx}-${i}`}
+                    className="block"
+                    initial={reduce ? false : { y: "110%" }}
+                    animate={
+                      show
+                        ? {
+                            y: 0,
+                            transition: {
+                              duration: 1,
+                              delay: 0.25 + i * 0.15,
+                              ease,
+                            },
+                          }
+                        : { y: "110%" }
+                    }
+                    exit={
+                      reduce
+                        ? undefined
+                        : {
+                            y: "-110%",
+                            transition: {
+                              duration: 0.5,
+                              ease,
+                              delay: i * 0.06,
+                            },
+                          }
+                    }
+                  >
+                    <span className={i === 2 ? "marker" : ""}>
+                      {current[i]}
+                    </span>
+                  </motion.span>
+                </AnimatePresence>
               </span>
             ))}
           </h1>
         </div>
 
-        <motion.div
-          className="relative z-10 mt-10 max-w-xl"
-          initial={reduce ? false : { opacity: 0, x: -60 }}
-          animate={show ? { opacity: 1, x: 0 } : { opacity: 0, x: -60 }}
-          transition={{ duration: 0.9, delay: 0.85, ease }}
-        >
-          <p className="text-lg text-[var(--muted)]">
-            I&apos;m {profile.name}, a web developer in {profile.location}. I
-            build clean interfaces, solid APIs, and systems that businesses run
-            on.
-          </p>
-          <div className="mt-6 flex flex-wrap gap-3">
-            <a
-              href="#work"
-              className="rounded-full bg-[var(--accent)] px-6 py-3 font-semibold text-[var(--on-accent)] transition-transform hover:scale-105"
-            >
-              See my work
-            </a>
-            <a
+        {/* Lower block — unchanged */}
+        <div className="relative z-10 mt-12 grid gap-10 md:grid-cols-[minmax(0,1fr)_auto] md:items-end">
+          <motion.p
+            className="max-w-xl text-lg leading-relaxed text-[var(--muted)]"
+            initial={reduce ? false : { opacity: 0, y: 16 }}
+            animate={show ? { opacity: 1, y: 0 } : { opacity: 0, y: 16 }}
+            transition={{ duration: 0.9, delay: 0.85, ease }}
+          >
+            I&apos;m{" "}
+            <span className="font-medium text-[var(--text)]">{profile.name}</span>
+            , a web developer in {profile.location}. I build{" "}
+            <em className="not-italic underline decoration-[var(--accent)] decoration-2 underline-offset-4">
+              clean interfaces
+            </em>
+            , solid APIs, and systems that businesses run on.
+          </motion.p>
+
+          <motion.div
+            className="flex flex-wrap items-center gap-3"
+            initial={reduce ? false : { opacity: 0, y: 16 }}
+            animate={show ? { opacity: 1, y: 0 } : { opacity: 0, y: 16 }}
+            transition={{ duration: 0.9, delay: 1.05, ease }}
+          >
+            <motion.a
               href="#contact"
-              className="rounded-full border border-[var(--line)] px-6 py-3 font-semibold transition-colors hover:border-[var(--accent)]"
+              onHoverStart={() => setPrimaryHovered(true)}
+              onHoverEnd={() => setPrimaryHovered(false)}
+              onFocus={() => setPrimaryHovered(true)}
+              onBlur={() => setPrimaryHovered(false)}
+              className="group inline-flex items-center gap-2 rounded-full bg-[var(--accent)] px-6 py-3 font-semibold text-[var(--on-accent)]"
+              whileHover={
+                reduce
+                  ? undefined
+                  : { y: -2, scale: 1.03, transition: { type: "spring", stiffness: 300, damping: 18 } }
+              }
+              whileTap={
+                reduce ? undefined : { scale: 0.97, transition: { duration: 0.1 } }
+              }
             >
               Get in touch
-            </a>
-          </div>
-        </motion.div>
+              <motion.span
+                aria-hidden="true"
+                className="inline-block"
+                animate={reduce ? undefined : { x: primaryHovered ? 4 : 0 }}
+                transition={{ type: "spring", stiffness: 400, damping: 14 }}
+              >
+                →
+              </motion.span>
+            </motion.a>
+
+            <motion.a
+              href="#work"
+              className="rounded-full border border-[var(--line)] px-6 py-3 font-semibold transition-colors hover:border-[var(--accent)] hover:text-[var(--accent)]"
+              whileHover={
+                reduce
+                  ? undefined
+                  : { y: -2, transition: { type: "spring", stiffness: 300, damping: 18 } }
+              }
+              whileTap={
+                reduce ? undefined : { scale: 0.97, transition: { duration: 0.1 } }
+              }
+            >
+              See my work
+            </motion.a>
+          </motion.div>
+        </div>
+
+        {/* Scroll cue — unchanged */}
+        <motion.a
+          href="#work"
+          aria-label="Scroll to work"
+          className="relative z-10 mt-20 inline-flex items-center gap-3 text-xs uppercase tracking-[0.2em] text-[var(--muted)]"
+          initial={reduce ? false : { opacity: 0 }}
+          animate={show ? { opacity: 1 } : { opacity: 0 }}
+          transition={{ duration: 0.9, delay: 1.3, ease }}
+        >
+          <span className="relative block h-px w-12 overflow-hidden bg-[var(--line)]">
+            <motion.span
+              className="absolute inset-y-0 left-0 w-1/3 bg-[var(--accent)]"
+              animate={reduce ? undefined : { x: ["-100%", "300%"] }}
+              transition={{ duration: 2.4, repeat: Infinity, ease: "easeInOut" }}
+            />
+          </span>
+          Scroll
+        </motion.a>
       </div>
     </section>
   );

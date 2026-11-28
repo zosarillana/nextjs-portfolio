@@ -4,6 +4,7 @@ import "./globals.css";
 import "./theme.css";
 import Preloader from "@/components/PreLoader";
 import Cursor from "@/components/Cursor";
+import AsciiBackground from "@/components/AsciiBackground";
 
 const display = Bricolage_Grotesque({
   subsets: ["latin"],
@@ -17,12 +18,12 @@ const type = Special_Elite({
 });
 
 export const metadata: Metadata = {
-  title: "Zoren Jake Sarillana | Web Developer in Davao City",
+  title: "Zoren Jake Sarillana | Software Engineer in Davao City",
   description:
-    "Front end and back end web developer based in Davao City, Philippines. Angular, React, Laravel, and ASP.NET.",
+    "Software Engineer based in Davao City, Philippines. Angular, React, Laravel, and ASP.NET.",
   openGraph: {
-    title: "Zo Sarillana | Web Developer",
-    description: "Front end and back end web developer in Davao City.",
+    title: "Zo Sarillana | Software Engineer",
+    description: "Front end and back end software engineer in Davao City.",
     type: "website",
   },
 };
@@ -46,6 +47,7 @@ export default function RootLayout({
         />
       </head>
       <body>
+        <AsciiBackground />
         <Preloader />
         <Cursor />
         {children}

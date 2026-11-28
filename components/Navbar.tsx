@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import {
   AnimatePresence,
   motion,
@@ -16,7 +16,6 @@ const links = [
   ["Tools", "#tools"],
   ["Work", "#work"],
   ["Timeline", "#timeline"],
-  ["Contact", "#contact"],
 ] as const;
 
 export default function Navbar() {
@@ -25,7 +24,7 @@ export default function Navbar() {
   const scaleX = useSpring(scrollYProgress, { stiffness: 120, damping: 30 });
   const nibLeft = useTransform(scaleX, (v) => `${v * 100}%`);
 
-  // Section tracking — unchanged
+  // Active-section tracking
   const [active, setActive] = useState<string>("");
   useEffect(() => {
     const els = links
@@ -46,16 +45,15 @@ export default function Navbar() {
     return () => io.disconnect();
   }, []);
 
-  // Compact nav on scroll — unchanged
+  // Compact on scroll
   const [scrolled, setScrolled] = useState(false);
   useEffect(() => {
     const unsub = scrollY.on("change", (v) => setScrolled(v > 24));
     return unsub;
   }, [scrollY]);
 
-  // Mobile menu state
+  // Mobile menu
   const [menuOpen, setMenuOpen] = useState(false);
-  const menuRef = useRef<HTMLDivElement>(null);
 
   // Close on Escape
   useEffect(() => {
@@ -67,7 +65,7 @@ export default function Navbar() {
     return () => window.removeEventListener("keydown", onKey);
   }, [menuOpen]);
 
-  // Close on route/anchor change (happens via link click below), also close if viewport grows past md
+  // Auto-close on desktop
   useEffect(() => {
     const mq = window.matchMedia("(min-width: 768px)");
     const onChange = (e: MediaQueryListEvent) => {
@@ -77,7 +75,7 @@ export default function Navbar() {
     return () => mq.removeEventListener("change", onChange);
   }, []);
 
-  // Lock body scroll while the menu is open
+  // Lock body scroll while open
   useEffect(() => {
     if (!menuOpen) return;
     const prev = document.body.style.overflow;
@@ -94,7 +92,7 @@ export default function Navbar() {
           scrolled ? "py-3" : "py-4"
         }`}
       >
-        {/* Logo */}
+        {/* Logo with breathing dot */}
         <a
           href="#top"
           className="font-display group relative inline-flex items-baseline text-lg font-bold"
@@ -112,7 +110,7 @@ export default function Navbar() {
           </motion.span>
         </a>
 
-        {/* Desktop links (md+) */}
+        {/* Desktop: 4 links + CTA + toggle */}
         <div className="hidden items-center gap-5 md:flex">
           <ul className="flex gap-5 text-sm text-[var(--muted)]">
             {links.map(([label, href]) => {
@@ -138,10 +136,20 @@ export default function Navbar() {
               );
             })}
           </ul>
+
+          {/* Contact — promoted to a persistent accent button */}
+          <a
+            href="#contact"
+            className="inline-flex items-center gap-1.5 rounded-full bg-[var(--accent)] px-4 py-2 text-sm font-semibold text-[var(--on-accent)] transition-transform hover:scale-[1.03]"
+          >
+            Get in touch
+            <span aria-hidden="true">→</span>
+          </a>
+
           <ThemeToggle />
         </div>
 
-        {/* Mobile controls (below md) */}
+        {/* Mobile: theme toggle + hamburger */}
         <div className="flex items-center gap-2 md:hidden">
           <ThemeToggle />
           <button
@@ -152,7 +160,6 @@ export default function Navbar() {
             aria-controls="mobile-menu"
             className="grid h-10 w-10 place-items-center rounded-full border border-[var(--line)] text-[var(--text)] transition-colors hover:border-[var(--accent)] hover:text-[var(--accent)]"
           >
-            {/* Two-line hamburger that morphs into an X */}
             <span className="relative block h-4 w-5">
               <motion.span
                 className="absolute left-0 block h-[1.5px] w-full bg-current"
@@ -177,13 +184,12 @@ export default function Navbar() {
         </div>
       </nav>
 
-      {/* Mobile dropdown panel */}
+      {/* Mobile dropdown */}
       <AnimatePresence>
         {menuOpen && (
           <motion.div
             key="mobile-menu"
             id="mobile-menu"
-            ref={menuRef}
             initial={reduce ? false : { opacity: 0, y: -8 }}
             animate={{ opacity: 1, y: 0 }}
             exit={reduce ? undefined : { opacity: 0, y: -8 }}
@@ -217,11 +223,23 @@ export default function Navbar() {
                 );
               })}
             </ul>
+
+            {/* Contact — full-width CTA in the mobile menu */}
+            <div className="border-t border-[var(--line)] px-5 py-4">
+              <a
+                href="#contact"
+                onClick={() => setMenuOpen(false)}
+                className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-[var(--accent)] px-6 py-3 font-semibold text-[var(--on-accent)] transition-transform active:scale-[0.98]"
+              >
+                Get in touch
+                <span aria-hidden="true">→</span>
+              </a>
+            </div>
           </motion.div>
         )}
       </AnimatePresence>
 
-      {/* Progress bar — visible on all sizes */}
+      {/* Progress bar with nib */}
       <div className="relative h-0.5 w-full bg-[var(--line)]/40">
         <motion.div
           style={{ scaleX }}

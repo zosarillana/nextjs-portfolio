@@ -131,12 +131,11 @@ export default function Hero() {
             transition={{ duration: 0.9, delay: 0.85, ease }}
           >
             I&apos;m{" "}
-            <span className="font-medium text-[var(--text)]">{profile.name}</span>
-            , a web developer in {profile.location}. I build{" "}
-            <em className="not-italic underline decoration-[var(--accent)] decoration-2 underline-offset-4">
-              clean interfaces
-            </em>
-            , solid APIs, and systems that businesses run on.
+            <span className="font-medium text-[var(--text)]">
+              {profile.nick}
+            </span>
+            , a software engineer in {profile.location}. I build calm, careful
+            software — the kind that just works.
           </motion.p>
 
           <motion.div
@@ -155,10 +154,20 @@ export default function Hero() {
               whileHover={
                 reduce
                   ? undefined
-                  : { y: -2, scale: 1.03, transition: { type: "spring", stiffness: 300, damping: 18 } }
+                  : {
+                      y: -2,
+                      scale: 1.03,
+                      transition: {
+                        type: "spring",
+                        stiffness: 300,
+                        damping: 18,
+                      },
+                    }
               }
               whileTap={
-                reduce ? undefined : { scale: 0.97, transition: { duration: 0.1 } }
+                reduce
+                  ? undefined
+                  : { scale: 0.97, transition: { duration: 0.1 } }
               }
             >
               Get in touch
@@ -178,10 +187,19 @@ export default function Hero() {
               whileHover={
                 reduce
                   ? undefined
-                  : { y: -2, transition: { type: "spring", stiffness: 300, damping: 18 } }
+                  : {
+                      y: -2,
+                      transition: {
+                        type: "spring",
+                        stiffness: 300,
+                        damping: 18,
+                      },
+                    }
               }
               whileTap={
-                reduce ? undefined : { scale: 0.97, transition: { duration: 0.1 } }
+                reduce
+                  ? undefined
+                  : { scale: 0.97, transition: { duration: 0.1 } }
               }
             >
               See my work
@@ -202,7 +220,11 @@ export default function Hero() {
             <motion.span
               className="absolute inset-y-0 left-0 w-1/3 bg-[var(--accent)]"
               animate={reduce ? undefined : { x: ["-100%", "300%"] }}
-              transition={{ duration: 2.4, repeat: Infinity, ease: "easeInOut" }}
+              transition={{
+                duration: 2.4,
+                repeat: Infinity,
+                ease: "easeInOut",
+              }}
             />
           </span>
           Scroll

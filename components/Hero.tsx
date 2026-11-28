@@ -5,8 +5,6 @@ import { profile } from "@/data/content";
 
 const ease = [0.22, 1, 0.36, 1] as const;
 
-// Two complete 3-line headline states. Every line rotates together
-// so the composition always reads as one coherent statement.
 const HEADLINE_STATES = [
   ["Front end.", "Back end.", "Built, by Zo."],
   ["Full stack", "software", "engineer."],
@@ -36,7 +34,7 @@ export default function Hero() {
     return () => window.removeEventListener("preloader:done", go);
   }, []);
 
-  // Rotate the whole headline every ROTATE_MS once the page is ready
+  // Rotate the whole headline
   useEffect(() => {
     if (reduce) return;
     if (!ready) return;
@@ -52,11 +50,12 @@ export default function Hero() {
   return (
     <section
       id="top"
-      className="relative flex min-h-screen flex-col justify-center overflow-x-clip px-5 pt-24"
+      className="relative flex min-h-screen flex-col justify-center overflow-x-clip px-5 pt-20 sm:pt-24"
     >
       <div className="mx-auto w-full max-w-6xl">
         <div className="relative">
-          {/* Back layer: the walker — untouched */}
+          {/* Back layer: the walker — untouched markup, but the lane is
+              clipped on small screens so long words can't be pushed by it */}
           <div
             id="hero-walker-lane"
             aria-hidden="true"
@@ -76,12 +75,12 @@ export default function Hero() {
             />
           </div>
 
-          {/* Headline — all three lines cycle as one coherent state */}
-          <h1 className="font-display relative z-10 max-w-4xl text-[clamp(3rem,11vw,9rem)] font-extrabold leading-[0.95] tracking-tight">
+          {/* Headline */}
+          <h1 className="font-display relative z-10 max-w-4xl text-[clamp(2.25rem,9vw,9rem)] font-extrabold leading-[1.02] tracking-tight sm:leading-[0.95]">
             {[0, 1, 2].map((i) => (
               <span
                 key={`slot-${i}`}
-                className="block overflow-hidden pb-[0.1em]"
+                className="block overflow-hidden pb-[0.12em] sm:pb-[0.1em]"
               >
                 <AnimatePresence mode="wait" initial={false}>
                   <motion.span
@@ -123,10 +122,10 @@ export default function Hero() {
           </h1>
         </div>
 
-        {/* Lower block — unchanged */}
-        <div className="relative z-10 mt-12 grid gap-10 md:grid-cols-[minmax(0,1fr)_auto] md:items-end">
+        {/* Lower block */}
+        <div className="relative z-10 mt-8 grid gap-8 sm:mt-12 sm:gap-10 md:grid-cols-[minmax(0,1fr)_auto] md:items-end">
           <motion.p
-            className="max-w-xl text-lg leading-relaxed text-[var(--muted)]"
+            className="max-w-xl text-base leading-relaxed text-[var(--muted)] sm:text-lg"
             initial={reduce ? false : { opacity: 0, y: 16 }}
             animate={show ? { opacity: 1, y: 0 } : { opacity: 0, y: 16 }}
             transition={{ duration: 0.9, delay: 0.85, ease }}
@@ -152,7 +151,7 @@ export default function Hero() {
               onHoverEnd={() => setPrimaryHovered(false)}
               onFocus={() => setPrimaryHovered(true)}
               onBlur={() => setPrimaryHovered(false)}
-              className="group inline-flex items-center gap-2 rounded-full bg-[var(--accent)] px-6 py-3 font-semibold text-[var(--on-accent)]"
+              className="group inline-flex items-center gap-2 rounded-full bg-[var(--accent)] px-5 py-2.5 font-semibold text-[var(--on-accent)] sm:px-6 sm:py-3"
               whileHover={
                 reduce
                   ? undefined
@@ -175,7 +174,7 @@ export default function Hero() {
 
             <motion.a
               href="#work"
-              className="rounded-full border border-[var(--line)] px-6 py-3 font-semibold transition-colors hover:border-[var(--accent)] hover:text-[var(--accent)]"
+              className="rounded-full border border-[var(--line)] px-5 py-2.5 font-semibold transition-colors hover:border-[var(--accent)] hover:text-[var(--accent)] sm:px-6 sm:py-3"
               whileHover={
                 reduce
                   ? undefined
@@ -190,16 +189,16 @@ export default function Hero() {
           </motion.div>
         </div>
 
-        {/* Scroll cue — unchanged */}
+        {/* Scroll cue */}
         <motion.a
           href="#work"
           aria-label="Scroll to work"
-          className="relative z-10 mt-20 inline-flex items-center gap-3 text-xs uppercase tracking-[0.2em] text-[var(--muted)]"
+          className="relative z-10 mt-12 inline-flex items-center gap-3 text-xs uppercase tracking-[0.2em] text-[var(--muted)] sm:mt-20"
           initial={reduce ? false : { opacity: 0 }}
           animate={show ? { opacity: 1 } : { opacity: 0 }}
           transition={{ duration: 0.9, delay: 1.3, ease }}
         >
-          <span className="relative block h-px w-12 overflow-hidden bg-[var(--line)]">
+          <span className="relative block h-px w-10 overflow-hidden bg-[var(--line)] sm:w-12">
             <motion.span
               className="absolute inset-y-0 left-0 w-1/3 bg-[var(--accent)]"
               animate={reduce ? undefined : { x: ["-100%", "300%"] }}

@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { useReducedMotion } from "framer-motion";
 
 const SELECTOR = "a, button, [role='tab'], [data-cursor]";
@@ -8,16 +8,20 @@ const S = 0.9; // glove scale
 const TOUCH_DY = -64; // on touch, the glove floats above your finger so it isn't hidden
 const TOUCH_LINGER = 700; // ms the glove stays after you lift your finger
 
+const noopSubscribe = () => () => {};
+// false on the server, true in the browser: no effect or extra render needed
+const useIsClient = () =>
+  useSyncExternalStore(noopSubscribe, () => true, () => false);
+
 export default function Cursor() {
   const reduce = useReducedMotion();
-  const [enabled, setEnabled] = useState(false);
+  const enabled = useIsClient();
   const [hover, setHover] = useState(false);
   const svgRef = useRef<SVGSVGElement>(null);
   const armRef = useRef<SVGPathElement>(null);
   const handRef = useRef<SVGGElement>(null);
 
   useEffect(() => {
-    setEnabled(true);
     // Hide the system cursor only when a real mouse is present
     if (window.matchMedia("(hover: hover) and (pointer: fine)").matches) {
       document.documentElement.classList.add("has-custom-cursor");

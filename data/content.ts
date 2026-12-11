@@ -4,7 +4,7 @@ export const profile = {
   nick: "Zo",
   role: "Full Stack Developer",
   location: "Davao City, Philippines",
-  email: "zhou991818@gmail.com",
+  email: "zjake.sarillana@gmail.com",
   socials: [
     { label: "GitHub", href: "https://github.com/zosarillana" },
     { label: "Facebook", href: "https://facebook.com/zjakesarillana" },
